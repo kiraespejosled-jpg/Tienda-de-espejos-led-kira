@@ -431,18 +431,18 @@
   function getShippingBuffer(w, h) {
     const m2 = (w * h) / 10000;
     const maxSide = Math.max(w, h);
-    let raw;
+    let raw = m2 * 85000;
 
-    if (w === 160 && h === 80) {
-      raw = 85000;
-    } else if (m2 > 1.02) {
-      raw = 85000 + (m2 - 1.28) * 65000;
-    } else {
-      raw = Math.max(20000, m2 * 78000);
-      if (maxSide >= 160) raw += 3000;
-    }
+    if (maxSide >= 160) raw = Math.max(raw, 88000);
+    else if (maxSide >= 150) raw = Math.max(raw, 82000);
+    else if (maxSide >= 140) raw = Math.max(raw, 70000);
+    else if (maxSide >= 120) raw = Math.max(raw, 58000);
+    else if (maxSide >= 100) raw = Math.max(raw, 45000);
 
-    const cost = Math.max(20000, Math.round(raw / 1000) * 1000);
+    if (w === 160 && h === 80) raw = 95000;
+    else if (m2 > 1.02) raw = Math.max(raw, 95000 + (m2 - 1.28) * 65000);
+
+    const cost = Math.max(22000, Math.round(raw / 1000) * 1000);
     return { cost };
   }
 
@@ -450,6 +450,7 @@
     return (w * h <= 5000) ? 15000 : 20000;
   }
 
+  // Sin luz LED estándar: (espejo * 1.5) + embalaje
   function calcNoLedBasePrice(w, h) {
     const m2 = (w * h) / 10000;
     const mirrorHalfMargin = (m2 * 80000) * 1.5;
@@ -457,6 +458,7 @@
     return Math.round(mirrorHalfMargin + packaging);
   }
 
+  // Con luz LED estándar: (espejo + 20.000 de luz LED base) * 2 + embalaje
   function calcLedBasePrice(w, h) {
     const m2 = (w * h) / 10000;
     const mirrorWithLedDoubled = (m2 * 80000 + 20000) * 2;
@@ -464,14 +466,36 @@
     return Math.round(mirrorWithLedDoubled + packaging);
   }
 
-  function sizeObj(w, h) {
+  // Instagram sin luz: (espejo + 10.000 de vinilo) * 2 + embalaje + envío
+  function calcInstagramNoLedPrice(w, h, vinilo, shipCost) {
+    const m2 = (w * h) / 10000;
+    const espejo = m2 * 80000;
+    const packaging = getPackagingCost(w, h);
+    return Math.round((espejo + vinilo) * 2 + packaging + shipCost);
+  }
+
+  // Instagram con luz LED: (espejo + 10.000 de vinilo + 20.000 de luz LED base) * 2 + embalaje + envío
+  function calcInstagramLedPrice(w, h, vinilo, shipCost) {
+    const m2 = (w * h) / 10000;
+    const espejo = m2 * 80000;
+    const packaging = getPackagingCost(w, h);
+    return Math.round((espejo + vinilo + 20000) * 2 + packaging + shipCost);
+  }
+
+  function sizeObj(w, h, extraVinilo = 0) {
     const ship = getShippingBuffer(w, h);
     const packaging = getPackagingCost(w, h);
+    const isInstagram = extraVinilo > 0;
+
     return {
       w, h,
       label: `${w}x${h} cm`,
-      baseNoLed: calcNoLedBasePrice(w, h) + ship.cost,
-      baseLed: calcLedBasePrice(w, h) + ship.cost,
+      baseNoLed: isInstagram
+        ? calcInstagramNoLedPrice(w, h, extraVinilo, ship.cost)
+        : calcNoLedBasePrice(w, h) + ship.cost,
+      baseLed: isInstagram
+        ? calcInstagramLedPrice(w, h, extraVinilo, ship.cost)
+        : calcLedBasePrice(w, h) + ship.cost,
       packaging
     };
   }
@@ -494,7 +518,7 @@
       return ALL_CATALOG_SIZES.filter(([w, h]) => w !== h).map(([w, h]) => sizeObj(w, h));
     }
     if (name === "Instagram") {
-      return [[60,30], [100,50], [120,50], [140,50], [150,60], [160,60]].map(([w, h]) => sizeObj(w, h));
+      return [[60,30], [100,50], [120,50], [140,50], [150,60], [160,60]].map(([w, h]) => sizeObj(w, h, 10000));
     }
     if (name === "Circular") {
       return [[50,50], [60,60], [70,70], [80,80], [90,90], [100,100]].map(([w, h]) => sizeObj(w, h));
