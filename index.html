@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kira Espejos LED | Espejos a Medida con Envío Gratis</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-soft: #eef2ff;
+      --border: #dde2f2;
+      --text: #161324;
+      --muted: #5c5a72;
+      --kira-violet: #3b0764;
+      --kira-violet-mid: #5b21b6;
+      --kira-ice: #e0f2fe;
+      --kira-lavender: #ede9fe;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --red: #b91c1c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 64px; }
+
+    /* Barra superior */
+    .top-bar {
+      background: var(--kira-violet); color: #ffffff; text-align: center;
+      font-size: 0.76rem; font-weight: 600; letter-spacing: 0.4px;
+      padding: 9px 14px; position: sticky; top: 0; z-index: 40;
+      border-bottom: 2px solid #a78bfa;
+    }
+    .top-bar strong { color: var(--kira-ice); }
+
+    /* Encabezado con logo */
+    header {
+      background: linear-gradient(180deg, #ffffff 0%, #f5f3ff 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 22px 16px 18px;
+    }
+    .header-inner {
+      max-width: 1160px; margin: 0 auto; text-align: center;
+    }
+    .brand-slot {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      margin-bottom: 10px;
+    }
+    .brand-logo-img {
+      width: 74px; height: 74px; border-radius: 50%; object-fit: cover;
+      display: block; box-shadow: 0 6px 18px rgba(59, 7, 100, 0.16);
+      border: 2px solid var(--kira-violet-mid);
+    }
+    .brand-fallback {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--kira-violet); color: var(--kira-ice);
+      padding: 6px 14px; border-radius: 99px; font-size: 0.75rem;
+      font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+    }
+    .brand-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #93c5fd;
+    }
+    header h1 { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.5px; color: var(--kira-violet); }
+    header p { color: var(--muted); font-size: 0.9rem; margin-top: 5px; }
+    .spec-strip {
+      display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 13px;
+    }
+    .spec-pill {
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--kira-violet); font-size: 0.75rem; font-weight: 700;
+      padding: 5px 11px; border-radius: 99px;
+    }
+
+    /* Selector de categoría y modelos */
+    .catalog-nav { max-width: 1160px; margin: 20px auto 0; padding: 0 16px; }
+    .cat-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; }
+    .cat-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 7px 15px; border-radius: 99px; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: 0.15s;
+    }
+    .cat-btn.active {
+      background: var(--kira-violet); color: #ffffff; border-color: var(--kira-violet);
+    }
+
+    .models-row {
+      display: flex; gap: 11px; overflow-x: auto; padding: 4px 2px 14px;
+      scroll-snap-type: x mandatory;
+    }
+    .model-card {
+      flex: 0 0 110px; scroll-snap-align: start; background: var(--surface);
+      border: 1.5px solid var(--border); border-radius: 14px; padding: 7px;
+      cursor: pointer; text-align: center; transition: 0.18s;
+    }
+    .model-card:hover { border-color: #a78bfa; }
+    .model-card.active {
+      border-color: var(--kira-violet-mid);
+      box-shadow: 0 6px 16px rgba(91, 33, 182, 0.16);
+      transform: translateY(-2px);
+    }
+    .model-card img {
+      width: 100%; height: 94px; object-fit: cover; border-radius: 9px; background: var(--surface-soft);
+    }
+    .model-card span { display: block; font-size: 0.8rem; font-weight: 700; margin-top: 6px; color: var(--text); }
+
+    /* Escenario principal */
+    .main-grid {
+      max-width: 1160px; margin: 12px auto 0; padding: 0 16px;
+      display: grid; grid-template-columns: 1.04fr 0.96fr; gap: 24px; align-items: start;
+    }
+    @media (max-width: 860px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .visual-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 16px; position: sticky; top: 48px;
+    }
+    @media (max-width: 860px) { .visual-box { position: static; } }
+
+    .photo-stage {
+      position: relative; border-radius: 14px; overflow: hidden;
+      background: #161324; aspect-ratio: 4 / 4.35;
+      transition: box-shadow 0.35s ease;
+    }
+    .photo-stage img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .photo-overlay {
+      position: absolute; top: 12px; left: 12px; right: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .badge-free-ship {
+      background: var(--green); color: #fff; font-size: 0.72rem; font-weight: 800;
+      padding: 5px 11px; border-radius: 99px; letter-spacing: 0.3px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+    }
+    .photo-tabs { display: flex; gap: 6px; }
+    .photo-tab {
+      background: rgba(255,255,255,0.92); color: var(--kira-violet); border: none;
+      font-size: 0.74rem; font-weight: 700; padding: 5px 11px; border-radius: 99px; cursor: pointer;
+    }
+    .photo-tab.active { background: var(--kira-violet); color: #ffffff; }
+
+    .light-bar {
+      margin-top: 12px; background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 11px; padding: 9px 13px; display: flex; justify-content: space-between;
+      align-items: center; font-size: 0.8rem;
+    }
+    .light-swatch {
+      width: 12px; height: 12px; border-radius: 50%; display: inline-block;
+      margin-right: 7px; vertical-align: middle; border: 1px solid rgba(0,0,0,0.15);
+    }
+
+    /* Panel configurador */
+    .config-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 24px; display: flex; flex-direction: column; gap: 18px;
+    }
+    .model-cat {
+      font-size: 0.74rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.8px; color: var(--kira-violet-mid);
+    }
+    .model-heading { font-size: 1.75rem; font-weight: 800; line-height: 1.15; margin-top: 3px; color: var(--kira-violet); }
+    .model-meta { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+
+    /* Caja de precios */
+    .price-box {
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 15px; padding: 16px;
+    }
+    .price-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .price-transfer-val { font-size: 2rem; font-weight: 800; letter-spacing: -0.5px; color: var(--kira-violet); }
+    .badge-transfer {
+      background: var(--green-soft); color: var(--green); font-size: 0.74rem;
+      font-weight: 800; padding: 4px 9px; border-radius: 6px;
+    }
+    .coupon-applied-tag {
+      background: var(--kira-lavender); color: var(--kira-violet); font-size: 0.74rem;
+      font-weight: 800; padding: 4px 9px; border-radius: 6px;
+    }
+    .price-card-line { font-size: 0.88rem; color: var(--muted); margin-top: 6px; }
+    .price-card-line strong { color: var(--text); }
+    .ship-included-bar {
+      margin-top: 11px; padding-top: 10px; border-top: 1px dashed #c7d2fe;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      font-size: 0.82rem; font-weight: 700; color: var(--green);
+    }
+
+    .step-label {
+      display: block; font-size: 0.76rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.6px; color: var(--kira-violet); margin-bottom: 8px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; max-height: 132px; overflow-y: auto; }
+    .chip {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 7px 12px; border-radius: 9px; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; transition: 0.14s;
+    }
+    .chip:hover { border-color: #a78bfa; }
+    .chip.active {
+      background: var(--kira-violet); color: #ffffff; border-color: var(--kira-violet);
+    }
+
+    .swatches { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 8px; }
+    .swatch {
+      width: 26px; height: 26px; border-radius: 50%; border: 2px solid #cbd5e1; cursor: pointer;
+    }
+    .swatch.active {
+      border-color: var(--kira-violet); transform: scale(1.15);
+      box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--kira-violet-mid);
+    }
+
+    .extras { display: flex; flex-direction: column; gap: 8px; }
+    .extra-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--surface-soft); border: 1px solid var(--border);
+      padding: 10px 13px; border-radius: 10px; cursor: pointer; font-size: 0.86rem;
+    }
+    .extra-row.disabled {
+      opacity: 0.48; cursor: not-allowed;
+    }
+    .extra-row input { margin-right: 10px; accent-color: var(--kira-violet); width: 16px; height: 16px; }
+
+    /* Cupón */
+    .coupon-box { display: flex; gap: 8px; }
+    .coupon-input {
+      flex: 1; background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 0.86rem; font-weight: 600;
+      color: var(--text); text-transform: uppercase; outline: none;
+    }
+    .coupon-input:focus { border-color: var(--kira-violet-mid); }
+    .coupon-btn {
+      background: var(--kira-violet); color: #ffffff; border: none;
+      padding: 10px 16px; border-radius: 10px; font-size: 0.84rem; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+    }
+    .coupon-btn:hover { background: var(--kira-violet-mid); }
+    .coupon-btn.clear {
+      background: transparent; color: var(--muted); border: 1px solid var(--border);
+      padding: 10px 12px;
+    }
+    .coupon-msg { font-size: 0.78rem; margin-top: 6px; font-weight: 600; }
+    .coupon-msg.ok { color: var(--green); }
+    .coupon-msg.err { color: var(--red); }
+
+    .pay-methods { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .pay-btn {
+      background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 11px 12px; cursor: pointer; text-align: left; color: var(--text); transition: 0.14s;
+    }
+    .pay-btn.active { border-color: var(--kira-violet); background: var(--surface-soft); }
+    .pay-btn strong { display: block; font-size: 0.86rem; color: var(--kira-violet); }
+    .pay-btn span { display: block; font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+
+    .cta-buy {
+      width: 100%; background: var(--kira-violet); color: #ffffff; border: none;
+      padding: 16px; border-radius: 12px; font-size: 1rem; font-weight: 800;
+      cursor: pointer; transition: 0.18s; letter-spacing: 0.2px;
+    }
+    .cta-buy:hover { background: var(--kira-violet-mid); transform: translateY(-1px); }
+    .cta-buy span { color: var(--kira-ice); }
+
+    .trust-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .trust-box {
+      background: var(--surface-soft); border-radius: 10px; padding: 10px 12px;
+      font-size: 0.77rem; color: #334155; line-height: 1.35;
+    }
+    .trust-box strong { display: block; color: var(--kira-violet); margin-bottom: 2px; }
+
+    /* Modal checkout */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(22, 19, 36, 0.65);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      max-width: 480px; width: 100%; padding: 24px; box-shadow: 0 22px 44px rgba(0,0,0,0.25);
+    }
+    .modal-card h3 { font-size: 1.25rem; margin-bottom: 10px; color: var(--kira-violet); }
+    .modal-info {
+      background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px;
+      padding: 13px; margin: 11px 0; font-size: 0.86rem; line-height: 1.6;
+    }
+    .modal-btns { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    .btn-back {
+      background: transparent; border: 1px solid var(--border); color: var(--text);
+      padding: 11px 15px; border-radius: 10px; cursor: pointer; font-size: 0.88rem; font-weight: 600;
+    }
+    .btn-go {
+      flex: 1; background: var(--kira-violet); color: #ffffff; border: none;
+      padding: 13px 16px; border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+<div class="top-bar">
+  <strong>ENVÍO GRATIS A TODO EL PAÍS</strong> • PRECIO DIRECTO TRANSFERENCIA • GARANTÍA ANTIRROTURA
+</div>
+
+<header>
+  <div class="header-inner">
+    <div class="brand-slot">
+      <img
+        id="brandLogoImg"
+        class="brand-logo-img"
+        src=""
+        alt="Logo Kira Espejos LED"
+        style="display:none;"
+        onload="this.style.display='block'; document.getElementById('brandFallback').style.display='none';"
+        onerror="this.style.display='none'; document.getElementById('brandFallback').style.display='inline-flex';"
+      />
+      <div class="brand-fallback" id="brandFallback">
+        <span class="brand-dot"></span>
+        <span>Kira Espejos LED</span>
+      </div>
+    </div>
+
+    <h1>Espejos a Medida</h1>
+    <p>Cristal Optimirror Plus 3 mm • Opciones con y sin luz LED • Listos para colgar</p>
+    <div class="spec-strip">
+      <span class="spec-pill">Envío Gratis incluido</span>
+      <span class="spec-pill">Cajón de madera y telgopor</span>
+      <span class="spec-pill">Soporte de aluminio + tarugos</span>
+    </div>
+  </div>
+</header>
+
+<div class="catalog-nav">
+  <div class="cat-row" id="catRow"></div>
+  <div class="models-row" id="modelsRow"></div>
+</div>
+
+<div class="main-grid">
+  <div class="visual-box">
+    <div class="photo-stage" id="photoStage">
+      <img id="mainPhoto" src="" alt="Espejo Kira" onerror="this.src='https://placehold.co/800x870/eef2ff/3b0764?text=Foto+en+/fotos'" />
+      <div class="photo-overlay">
+        <span class="badge-free-ship">✓ ENVÍO GRATIS INCLUIDO</span>
+        <div class="photo-tabs" id="photoTabs"></div>
+      </div>
+    </div>
+    <div class="light-bar">
+      <span><i class="light-swatch" id="lightSwatch"></i>Iluminación: <strong id="lightLabelPreview">Sin luz LED</strong></span>
+      <span style="color:var(--muted); font-size:0.75rem;" id="voltagePreview">Sin instalación LED</span>
+    </div>
+  </div>
+
+  <div class="config-box">
+    <div>
+      <span class="model-cat" id="modelCat">Categoría</span>
+      <h2 class="model-heading" id="modelHeading">Espejo Rectangular</h2>
+      <div class="model-meta">Optimirror Plus 3 mm • Fabricación directa Kira Espejos LED</div>
+    </div>
+
+    <div class="price-box">
+      <div class="price-top">
+        <span class="price-transfer-val" id="transferPriceText">$0</span>
+        <span class="badge-transfer" id="transferDiscountBadge">30% OFF</span>
+        <span class="coupon-applied-tag" id="couponAppliedBadge" style="display:none;"></span>
+      </div>
+      <div class="price-card-line" id="installments6Line">
+        6 cuotas de <strong id="installment6Val">$0</strong> (precio con tarjeta en 6 cuotas)
+      </div>
+      <div class="ship-included-bar">
+        <span>✓ Envío Gratis incluido en el precio</span>
+      </div>
+    </div>
+
+    <div>
+      <span class="step-label">1. Medida</span>
+      <div class="chips" id="sizeChips"></div>
+    </div>
+
+    <div>
+      <span class="step-label">2. Iluminación</span>
+      <div class="chips" id="lightChips"></div>
+    </div>
+
+    <div>
+      <span class="step-label">3. Terminación</span>
+      <div class="chips" id="borderChips"></div>
+      <div id="frameBox" style="display:none; margin-top:8px;">
+        <span class="step-label" style="font-size:0.71rem;">Color de marco protector</span>
+        <div class="swatches" id="colorSwatches"></div>
+      </div>
+    </div>
+
+    <div id="extrasBox">
+      <span class="step-label">4. Adicionales</span>
+      <div class="extras">
+        <label class="extra-row" id="rowEsmerilado">
+          <span><input type="checkbox" id="extEsmerilado" value="35000" onchange="updatePrices()">Esmerilado para iluminación frontal</span>
+          <strong>+$35.000</strong>
+        </label>
+      </div>
+    </div>
+
+    <div>
+      <span class="step-label">Ingresar cupón</span>
+      <div class="coupon-box">
+        <input
+          type="text"
+          id="couponInput"
+          class="coupon-input"
+          placeholder="Ingresar cupón"
+          onkeydown="if(event.key==='Enter') applyCoupon()"
+        />
+        <button type="button" class="coupon-btn" onclick="applyCoupon()">Aplicar</button>
+        <button type="button" class="coupon-btn clear" id="clearCouponBtn" style="display:none;" onclick="clearCoupon()">Quitar</button>
+      </div>
+      <div class="coupon-msg" id="couponMsg"></div>
+    </div>
+
+    <div>
+      <span class="step-label">5. Medio de pago</span>
+      <div class="pay-methods">
+        <button type="button" class="pay-btn active" id="btnPayTransfer" onclick="selectPay('transferencia')">
+          <strong>Transferencia</strong>
+          <span id="subPayTransfer">$0 final • 30% off</span>
+        </button>
+        <button type="button" class="pay-btn" id="btnPayCard" onclick="selectPay('tarjeta')">
+          <strong>Tarjeta / Mercado Pago</strong>
+          <span id="subPayCard">6 cuotas de $0</span>
+        </button>
+      </div>
+    </div>
+
+    <button type="button" class="cta-buy" onclick="openCheckout()">
+      Comprar ahora • <span>Envío Gratis</span>
+    </button>
+
+    <div class="trust-grid">
+      <div class="trust-box">
+        <strong>Embalaje Antirrotura</strong>
+        Cajón de madera y telgopor a medida para todo el país.
+      </div>
+      <div class="trust-box">
+        <strong>Listo para colocar</strong>
+        Soporte de aluminio encastrable, tornillos y tarugos incluidos.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="checkoutModal">
+  <div class="modal-card">
+    <h3 id="modalTitle">Detalle del pedido</h3>
+    <div class="modal-info" id="modalSummary"></div>
+    <div class="modal-info" id="modalPaymentInfo"></div>
+    <div class="modal-btns">
+      <button type="button" class="btn-back" onclick="closeCheckout()">Volver</button>
+      <button type="button" class="btn-go" id="modalConfirmBtn"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const CONFIG = {
+    logoUrl: "fotos/logo.png",
+    whatsapp: "5493517137081",
+    transfer: {
+      titular: "Camila Jessica Scurti",
+      alias: "kiraespejosled",
+      banco: "Ualá"
+    },
+    mpFees: {
+      instantRate: 0.0629,      // 6,29% acreditación
+      installmentsRate: 0.1869, // 18,69% hasta 6 cuotas (se suman: 0.0629 + 0.1869)
+      ivaRate: 0.21,            // 21% de IVA sobre el total de comisiones
+      installmentsCount: 6
+    },
+    coupons: {
+      "KIRA10": { type: "percent", value: 10, label: "10% OFF" },
+      "KIRA15": { type: "fixed", value: 15000, label: "$15.000 OFF" }
+    },
+    mpPreferenceEndpoint: "/api/crear-preferencia"
+  };
+
+  function getShippingBuffer(w, h) {
+    const m2 = (w * h) / 10000;
+    const maxSide = Math.max(w, h);
+    let raw = m2 * 85000;
+
+    if (maxSide >= 160) raw = Math.max(raw, 88000);
+    else if (maxSide >= 150) raw = Math.max(raw, 82000);
+    else if (maxSide >= 140) raw = Math.max(raw, 70000);
+    else if (maxSide >= 120) raw = Math.max(raw, 58000);
+    else if (maxSide >= 100) raw = Math.max(raw, 45000);
+
+    if (w === 160 && h === 80) raw = 95000;
+    else if (m2 > 1.02) raw = Math.max(raw, 95000 + (m2 - 1.28) * 65000);
+
+    const cost = Math.max(22000, Math.round(raw / 1000) * 1000);
+    return { cost };
+  }
+
+  function getPackagingCost(w, h) {
+    return (w * h <= 5000) ? 15000 : 20000;
+  }
+
+  function calcNoLedBasePrice(w, h) {
+    const m2 = (w * h) / 10000;
+    const mirrorHalfMargin = (m2 * 80000) * 1.5;
+    const packaging = getPackagingCost(w, h);
+    return Math.round(mirrorHalfMargin + packaging);
+  }
+
+  function calcLedBasePrice(w, h) {
+    const m2 = (w * h) / 10000;
+    const mirrorWithLedDoubled = (m2 * 80000 + 20000) * 2;
+    const packaging = getPackagingCost(w, h);
+    return Math.round(mirrorWithLedDoubled + packaging);
+  }
+
+  function calcInstagramNoLedPrice(w, h, vinilo, shipCost) {
+    const m2 = (w * h) / 10000;
+    const espejo = m2 * 80000;
+    const packaging = getPackagingCost(w, h);
+    return Math.round((espejo + vinilo) * 2 + packaging + shipCost);
+  }
+
+  function calcInstagramLedPrice(w, h, vinilo, shipCost) {
+    const m2 = (w * h) / 10000;
+    const espejo = m2 * 80000;
+    const packaging = getPackagingCost(w, h);
+    return Math.round((espejo + vinilo + 20000) * 2 + packaging + shipCost);
+  }
+
+  function sizeObj(w, h, extraVinilo = 0) {
+    const ship = getShippingBuffer(w, h);
+    const packaging = getPackagingCost(w, h);
+    const isInstagram = extraVinilo > 0;
+
+    return {
+      w, h,
+      label: `${w}x${h} cm`,
+      baseNoLed: isInstagram
+        ? calcInstagramNoLedPrice(w, h, extraVinilo, ship.cost)
+        : calcNoLedBasePrice(w, h) + ship.cost,
+      baseLed: isInstagram
+        ? calcInstagramLedPrice(w, h, extraVinilo, ship.cost)
+        : calcLedBasePrice(w, h) + ship.cost,
+      packaging
+    };
+  }
+
+  const ALL_CATALOG_SIZES = [
+    [60,30], [100,50], [120,50], [140,50], [150,60], [160,60],
+    [50,50], [60,60], [70,70], [80,80], [90,90], [100,100],
+    [40,70], [40,80], [40,90], [50,70], [50,80], [50,90], [50,100],
+    [60,80], [60,90], [70,90], [70,100], [60,40], [80,60], [90,70], [90,50], [100,70],
+    [110,40], [110,50], [120,40], [120,60], [130,50], [140,60], [140,70],
+    [150,50], [150,70], [160,80], [170,70],
+    [130,65], [150,75], [80,50]
+  ];
+
+  function getSizesForModel(name) {
+    if (["Rectangular", "Arco"].includes(name)) {
+      return ALL_CATALOG_SIZES.map(([w, h]) => sizeObj(w, h));
+    }
+    if (name === "Cápsula") {
+      return ALL_CATALOG_SIZES.filter(([w, h]) => w !== h).map(([w, h]) => sizeObj(w, h));
+    }
+    if (name === "Instagram") {
+      return [[60,30], [100,50], [120,50], [140,50], [150,60], [160,60]].map(([w, h]) => sizeObj(w, h, 10000));
+    }
+    if (name === "Circular") {
+      return [[50,50], [60,60], [70,70], [80,80], [90,90], [100,100]].map(([w, h]) => sizeObj(w, h));
+    }
+    if (name === "Piedra") return [[60,40], [50,70], [80,60], [90,70]].map(([w, h]) => sizeObj(w, h));
+    if (name === "Lente") return [sizeObj(100, 70)];
+    if (name === "Menhir") {
+      return [[120,50], [120,60], [140,60], [140,70], [150,60], [160,60]].map(([w, h]) => sizeObj(w, h));
+    }
+    if (["Slime", "Casper", "Nube", "Tótem", "River"].includes(name)) {
+      return [[120,50], [120,60], [140,50], [140,60], [150,50], [150,60], [160,60]].map(([w, h]) => sizeObj(w, h));
+    }
+    if (name === "Media Luna") {
+      return [[120,60], [130,65], [140,70], [150,75], [160,80]].map(([w, h]) => sizeObj(w, h));
+    }
+    return ALL_CATALOG_SIZES.map(([w, h]) => sizeObj(w, h));
+  }
+
+  const MODELS = [
+    { name: "Rectangular", cat: "Todas las medidas", imgs: ["fotos/rectangular.JPG", "fotos/rectangular-2.jpg"] },
+    { name: "Arco", cat: "Todas las medidas", imgs: ["fotos/arco.JPG", "fotos/arco-2.JPG"] },
+    { name: "Cápsula", cat: "Todas las medidas", imgs: ["fotos/capsula.JPG", "fotos/capsula-2.JPG"] },
+    { name: "Instagram", cat: "Instagram", imgs: ["fotos/instagram.jpg", "fotos/instagram-2.jpg"] },
+    { name: "Circular", cat: "Circulares", imgs: ["fotos/circular.JPG", "fotos/circular-2.JPG"] },
+    { name: "Piedra", cat: "Baño / Tocador", imgs: ["fotos/piedra.jpg", "fotos/piedra-2.jpg"] },
+    { name: "Lente", cat: "Baño / Tocador", imgs: ["fotos/lente.JPG"] },
+    { name: "Menhir", cat: "Baño / Tocador", imgs: ["fotos/menhir.jpeg", "fotos/menhir-2.jpg"] },
+    { name: "Slime", cat: "Cuerpo Completo", imgs: ["fotos/slime.jpg"] },
+    { name: "Casper", cat: "Cuerpo Completo", imgs: ["fotos/casper.JPG", "fotos/casper-2.jpg"] },
+    { name: "Nube", cat: "Cuerpo Completo", imgs: ["fotos/nube.jpg"] },
+    { name: "Tótem", cat: "Cuerpo Completo", imgs: ["fotos/totem.jpg", "fotos/totem-2.JPG"] },
+    { name: "River", cat: "Cuerpo Completo", imgs: ["fotos/river.jpg", "fotos/river-2.JPG"] },
+    { name: "Media Luna", cat: "Cuerpo Completo", imgs: ["fotos/media-luna.JPG", "fotos/media-luna-2.JPG"] }
+  ];
+
+  const LIGHTS = [
+    { id: "sin_led", label: "Sin luz LED", add: 0, glow: "none", dot: "#cbd5e1", isLed: false },
+    { id: "rgb", label: "LED RGB 16 colores + Control", add: 0, glow: "0 0 28px rgba(124,58,237,0.42)", dot: "linear-gradient(45deg,#7c3aed,#38bdf8,#c084fc)", isLed: true },
+    { id: "calida_fria_fija", label: "LED Blanca fija (Cálida o Fría)", add: 0, glow: "0 0 28px rgba(147,197,253,0.45)", dot: "#93c5fd", isLed: true },
+    { id: "touch_blanca", label: "Touch Cálida o Fría (+$15.000)", add: 15000, glow: "0 0 28px rgba(186,230,253,0.6)", dot: "#bae6fd", isLed: true },
+    { id: "3tonos", label: "Touch 3 Tonos: Cálida/Fría/Neutra (+$30.000)", add: 30000, glow: "0 0 28px rgba(196,181,253,0.52)", dot: "#c4b5fd", isLed: true },
+    { id: "touch_reloj", label: "Touch Cálida o Fría + Reloj Digital Temp. (+$30.000)", add: 30000, glow: "0 0 28px rgba(125,211,252,0.55)", dot: "#7dd3fc", isLed: true }
+  ];
+
+  const FRAME_COLORS = [
+    { name: "Negro", hex: "#18181b" }, { name: "Blanco", hex: "#f4f4f5" },
+    { name: "Gris", hex: "#71717a" }, { name: "Beige", hex: "#e5d3b3" },
+    { name: "Dorado", hex: "#c59b27" }, { name: "Rosa", hex: "#ec4899" },
+    { name: "Azul", hex: "#2563eb" }, { name: "Rojo", hex: "#dc2626" },
+    { name: "Violeta", hex: "#6d28d9" }, { name: "Celeste", hex: "#38bdf8" }
+  ];
+
+  let state = {
+    cat: "Todos",
+    model: MODELS[0],
+    photoIdx: 0,
+    size: null,
+    light: LIGHTS[0],
+    border: "Bordes pulidos",
+    frameColor: FRAME_COLORS[0].name,
+    payment: "transferencia",
+    couponCode: null
+  };
+
+  function initLogo() {
+    if (CONFIG.logoUrl) {
+      document.getElementById("brandLogoImg").src = CONFIG.logoUrl;
+    }
+  }
+
+  function init() {
+    initLogo();
+    const cats = ["Todos", ...new Set(MODELS.map(m => m.cat))];
+    document.getElementById("catRow").innerHTML = cats
+      .map(c => `<button type="button" class="cat-btn ${c===state.cat?'active':''}" onclick="setCat('${c}')">${c}</button>`)
+      .join("");
+    renderModelsRow();
+    selectModel(state.model || MODELS[0]);
+  }
+
+  function setCat(c) { state.cat = c; init(); }
+
+  function renderModelsRow() {
+    const list = state.cat === "Todos" ? MODELS : MODELS.filter(m => m.cat === state.cat);
+    document.getElementById("modelsRow").innerHTML = list.map(m => `
+      <div class="model-card ${m.name===state.model.name?'active':''}" onclick='selectModel(${JSON.stringify(m)})'>
+        <img src="${m.imgs[0]}" alt="${m.name}" onerror="this.src='https://placehold.co/200x200/eef2ff/3b0764?text=${encodeURIComponent(m.name)}'" />
+        <span>${m.name}</span>
+      </div>
+    `).join("");
+  }
+
+  function renderPhotoView() {
+    const imgs = state.model.imgs;
+    const safeIdx = Math.min(state.photoIdx, imgs.length - 1);
+    state.photoIdx = safeIdx;
+    document.getElementById("mainPhoto").src = imgs[safeIdx];
+
+    const tabs = document.getElementById("photoTabs");
+    if (imgs.length > 1) {
+      tabs.style.display = "flex";
+      tabs.innerHTML = imgs.map((_, i) => `
+        <button type="button" class="photo-tab ${i===safeIdx?'active':''}" onclick="setPhoto(${i})">Foto ${i + 1}</button>
+      `).join("");
+    } else {
+      tabs.style.display = "none";
+      tabs.innerHTML = "";
+    }
+  }
+
+  function setPhoto(idx) {
+    state.photoIdx = idx;
+    renderPhotoView();
+  }
+
+  function selectModel(m) {
+    state.model = m;
+    state.photoIdx = 0;
+    const sizes = getSizesForModel(m.name);
+    state.size = sizes[0];
+    document.getElementById("modelHeading").textContent = (state.light.isLed ? "Espejo LED " : "Espejo ") + m.name;
+    document.getElementById("modelCat").textContent = m.cat;
+    renderModelsRow();
+    renderPhotoView();
+    renderControls();
+  }
+
+  function renderControls() {
+    const sizes = getSizesForModel(state.model.name);
+    document.getElementById("sizeChips").innerHTML = sizes.map(s => `
+      <button type="button" class="chip ${s.label===state.size.label?'active':''}" onclick='setSize(${JSON.stringify(s)})'>${s.label}</button>
+    `).join("");
+
+    document.getElementById("lightChips").innerHTML = LIGHTS.map(l => `
+      <button type="button" class="chip ${l.id===state.light.id?'active':''}" onclick='setLight(${JSON.stringify(l)})'>${l.label}</button>
+    `).join("");
+
+    document.getElementById("modelHeading").textContent = (state.light.isLed ? "Espejo LED " : "Espejo ") + state.model.name;
+    document.getElementById("photoStage").style.boxShadow = state.light.glow;
+    document.getElementById("lightSwatch").style.background = state.light.dot;
+    document.getElementById("lightLabelPreview").textContent = state.light.label.split(" (+")[0];
+    document.getElementById("voltagePreview").textContent = state.light.isLed ? "220V directo" : "Sin instalación LED";
+
+    const isRectangular = state.model.name === "Rectangular";
+    const extrasBox = document.getElementById("extrasBox");
+    const esmInput = document.getElementById("extEsmerilado");
+    const esmRow = document.getElementById("rowEsmerilado");
+
+    if (!isRectangular) {
+      esmInput.checked = false;
+      extrasBox.style.display = "none";
+    } else {
+      extrasBox.style.display = "block";
+      if (!state.light.isLed) {
+        esmInput.checked = false;
+        esmInput.disabled = true;
+        esmRow.classList.add("disabled");
+      } else {
+        esmInput.disabled = false;
+        esmRow.classList.remove("disabled");
+      }
+    }
+
+    document.getElementById("borderChips").innerHTML = ["Bordes pulidos", "Marco protector"].map(b => `
+      <button type="button" class="chip ${b===state.border?'active':''}" onclick="setBorder('${b}')">${b}</button>
+    `).join("");
+
+    document.getElementById("frameBox").style.display = state.border === "Marco protector" ? "block" : "none";
+    document.getElementById("colorSwatches").innerHTML = FRAME_COLORS.map(c => `
+      <div class="swatch ${c.name===state.frameColor?'active':''}" title="${c.name}" style="background:${c.hex}" onclick="setFrameColor('${c.name}')"></div>
+    `).join("");
+
+    updatePrices();
+  }
+
+  function setSize(s) {
+    state.size = s;
+    if (state.model.imgs.length > 1) {
+      state.photoIdx = s.h >= 140 ? 1 : 0;
+      renderPhotoView();
+    }
+    renderControls();
+  }
+
+  function setLight(l) { state.light = l; renderControls(); }
+  function setBorder(b) { state.border = b; renderControls(); }
+  function setFrameColor(c) { state.frameColor = c; renderControls(); }
+
+  function applyCoupon() {
+    const rawCode = document.getElementById("couponInput").value.trim().toUpperCase();
+    const msgEl = document.getElementById("couponMsg");
+
+    if (!rawCode) {
+      msgEl.textContent = "Ingresá un código de cupón.";
+      msgEl.className = "coupon-msg err";
+      return;
+    }
+
+    const coupon = CONFIG.coupons[rawCode];
+    if (!coupon) {
+      state.couponCode = null;
+      document.getElementById("clearCouponBtn").style.display = "none";
+      msgEl.textContent = "Cupón no válido.";
+      msgEl.className = "coupon-msg err";
+      updatePrices();
+      return;
+    }
+
+    state.couponCode = rawCode;
+    document.getElementById("clearCouponBtn").style.display = "inline-block";
+    msgEl.textContent = `Cupón ${rawCode} aplicado (${coupon.label}).`;
+    msgEl.className = "coupon-msg ok";
+    updatePrices();
+  }
+
+  function clearCoupon() {
+    state.couponCode = null;
+    document.getElementById("couponInput").value = "";
+    document.getElementById("clearCouponBtn").style.display = "none";
+    const msgEl = document.getElementById("couponMsg");
+    msgEl.textContent = "";
+    msgEl.className = "coupon-msg";
+    updatePrices();
+  }
+
+  function selectPay(method) {
+    state.payment = method;
+    document.getElementById("btnPayTransfer").classList.toggle("active", method === "transferencia");
+    document.getElementById("btnPayCard").classList.toggle("active", method === "tarjeta");
+  }
+
+  function getOrderDetails() {
+    let transferTotal = state.light.isLed
+      ? (state.size.baseLed + state.light.add)
+      : state.size.baseNoLed;
+
+    const extras = [];
+    if (state.model.name === "Rectangular" && state.light.isLed && document.getElementById("extEsmerilado").checked) {
+      transferTotal += 35000;
+      extras.push("Esmerilado frontal");
+    }
+
+    let couponDiscount = 0;
+    const activeCoupon = state.couponCode ? CONFIG.coupons[state.couponCode] : null;
+    if (activeCoupon) {
+      if (activeCoupon.type === "percent") {
+        couponDiscount = Math.round(transferTotal * (activeCoupon.value / 100));
+      } else if (activeCoupon.type === "fixed") {
+        couponDiscount = Math.min(transferTotal, activeCoupon.value);
+      }
+      transferTotal = Math.max(0, transferTotal - couponDiscount);
+    }
+
+    const combinedFeesRate = CONFIG.mpFees.instantRate + CONFIG.mpFees.installmentsRate;
+    const totalRateWithIva = combinedFeesRate * (1 + CONFIG.mpFees.ivaRate);
+    const cardTotal = Math.round((transferTotal / (1 - totalRateWithIva)) / 100) * 100;
+    const installment6 = Math.round(cardTotal / CONFIG.mpFees.installmentsCount);
+    const discountPct = Math.round(totalRateWithIva * 100);
+    const borderTxt = state.border === "Marco protector" ? `Marco protector (${state.frameColor})` : "Bordes pulidos";
+
+    return {
+      model: state.model.name,
+      cat: state.model.cat,
+      size: state.size.label,
+      light: state.light.label,
+      border: borderTxt,
+      extras: extras.length ? extras.join(", ") : "Ninguno",
+      couponCode: state.couponCode || "Ninguno",
+      couponLabel: activeCoupon ? activeCoupon.label : "",
+      couponDiscount,
+      transferTotal,
+      cardTotal,
+      installment6,
+      discountPct,
+      amount: state.payment === "transferencia" ? transferTotal : cardTotal
+    };
+  }
+
+  function updatePrices() {
+    const d = getOrderDetails();
+    const couponBadge = document.getElementById("couponAppliedBadge");
+    if (d.couponCode !== "Ninguno") {
+      couponBadge.style.display = "inline-block";
+      couponBadge.textContent = `Cupón ${d.couponCode}: ${d.couponLabel}`;
+    } else {
+      couponBadge.style.display = "none";
+      couponBadge.textContent = "";
+    }
+
+    document.getElementById("transferPriceText").textContent = "$" + d.transferTotal.toLocaleString("es-AR");
+    document.getElementById("transferDiscountBadge").textContent = `${d.discountPct}% OFF`;
+    document.getElementById("installment6Val").textContent = "$" + d.installment6.toLocaleString("es-AR");
+    document.getElementById("subPayTransfer").textContent = "$" + d.transferTotal.toLocaleString("es-AR") + ` final • ${d.discountPct}% off`;
+    document.getElementById("subPayCard").textContent = `6 cuotas de $${d.installment6.toLocaleString("es-AR")}`;
+  }
+
+  function buildWhatsAppText(d, payName) {
+    const couponLine = d.couponCode !== "Ninguno"
+      ? `\n• Cupón: ${d.couponCode} (${d.couponLabel})`
+      : "";
+    return `Hola Kira Espejos LED! Quiero encargar este espejo con Envío Gratis:\n• Modelo: ${d.model} (${d.cat})\n• Medida: ${d.size}\n• Opción: ${d.light}\n• Terminación: ${d.border}\n• Extras: ${d.extras}${couponLine}\n• Pago: ${payName}\n• Total (con envío gratis): $${d.amount.toLocaleString("es-AR")}`;
+  }
+
+  async function createMercadoPagoLink(d) {
+    const suffix = d.couponCode !== "Ninguno" ? ` [${d.couponCode}]` : "";
+    const title = `Espejo ${d.model} ${d.size} (${d.light.split(" (+")[0]})${suffix}`;
+    const res = await fetch(CONFIG.mpPreferenceEndpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title, amount: d.cardTotal })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.init_point) throw new Error("No se pudo generar el link de pago");
+    return data.init_point;
+  }
+
+  function openCheckout() {
+    const d = getOrderDetails();
+    const summaryEl = document.getElementById("modalSummary");
+    const payEl = document.getElementById("modalPaymentInfo");
+    const confirmBtn = document.getElementById("modalConfirmBtn");
+
+    summaryEl.innerHTML = `
+      <strong>Modelo:</strong> ${d.model} (${d.cat})<br>
+      <strong>Medida:</strong> ${d.size}<br>
+      <strong>Iluminación:</strong> ${d.light}<br>
+      <strong>Terminación:</strong> ${d.border}<br>
+      <strong>Extras:</strong> ${d.extras}<br>
+      <strong>Cupón:</strong> ${d.couponCode !== "Ninguno" ? `${d.couponCode} (${d.couponLabel})` : "Ninguno"}<br>
+      <strong>Envío:</strong> Gratis incluido
+    `;
+
+    if (state.payment === "transferencia") {
+      document.getElementById("modalTitle").textContent = "Pago por Transferencia";
+      payEl.innerHTML = `
+        <strong>Total a transferir:</strong> $${d.transferTotal.toLocaleString("es-AR")}<br>
+        <strong>Titular:</strong> ${CONFIG.transfer.titular}<br>
+        <strong>Alias:</strong> ${CONFIG.transfer.alias}<br>
+        <strong>Banco:</strong> ${CONFIG.transfer.banco}
+      `;
+      confirmBtn.textContent = "Enviar comprobante por WhatsApp";
+      confirmBtn.onclick = () => {
+        const msg = encodeURIComponent(buildWhatsAppText(d, "Transferencia"));
+        window.open(`https://wa.me/${CONFIG.whatsapp}?text=${msg}`, "_blank");
+      };
+    } else {
+      document.getElementById("modalTitle").textContent = "Pago con Tarjeta / Mercado Pago";
+      payEl.innerHTML = `
+        <strong>Total:</strong> $${d.cardTotal.toLocaleString("es-AR")} (hasta 6 cuotas de $${d.installment6.toLocaleString("es-AR")})
+      `;
+      confirmBtn.textContent = "Ir a Mercado Pago";
+      confirmBtn.onclick = async () => {
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = "Generando link...";
+        try {
+          const url = await createMercadoPagoLink(d);
+          window.location.href = url;
+        } catch (err) {
+          alert("No se pudo iniciar Mercado Pago. Podés coordinar por WhatsApp.");
+          const msg = encodeURIComponent(buildWhatsAppText(d, "Tarjeta / Mercado Pago"));
+          window.open(`https://wa.me/${CONFIG.whatsapp}?text=${msg}`, "_blank");
+        } finally {
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = "Ir a Mercado Pago";
+        }
+      };
+    }
+
+    document.getElementById("checkoutModal").classList.add("open");
+  }
+
+  function closeCheckout() {
+    document.getElementById("checkoutModal").classList.remove("open");
+  }
+
+  init();
+</script>
+</body>
+</html>
